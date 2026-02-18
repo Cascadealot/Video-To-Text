@@ -10,10 +10,11 @@
 <body>
     <nav class="container">
         <ul>
-            <li><a href="{{ url_for('vtt.index') }}"><strong>VTT</strong></a></li>
+            <li><a href="{{ url_for('vtt.index') }}"><strong>CTT</strong></a></li>
         </ul>
         <ul>
             <li><a href="{{ url_for('vtt.index') }}">Home</a></li>
+            <li><a href="{{ url_for('vtt.knowledge_page') }}">Knowledge</a></li>
             <li><a href="{{ url_for('vtt.status') }}">Status</a></li>
             <li><a href="{{ url_for('vtt.history') }}">History</a></li>
             <li><a href="{{ url_for('vtt.config_page') }}">Config</a></li>
@@ -23,6 +24,7 @@
         {% block content %}{% endblock %}
     </main>
     <script src="{{ url_for('static', filename='app.js') }}"></script>
+    {% block extra_head %}{% endblock %}
     {% block scripts %}{% endblock %}
 </body>
 </html>

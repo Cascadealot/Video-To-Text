@@ -92,6 +92,7 @@ function renderJobs(jobs) {
         var lastMsg = job.progress.length > 0 ? job.progress[job.progress.length - 1] : "";
         html += '<article class="job-card">';
         html += '<div class="job-header">';
+        html += '<span class="source-badge ' + (job.source_type || "youtube") + '">' + (job.source_type || "youtube") + '</span> ';
         html += "<strong>" + escapeHtml(job.title) + "</strong>";
         html += '<span class="job-status ' + job.status + '">' + job.status + "</span>";
         html += "</div>";

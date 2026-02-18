@@ -1,6 +1,6 @@
 """Tests for file naming and title sanitization."""
 
-from vtt.naming import sanitize_title
+from ctt.naming import sanitize_title
 
 
 class TestSanitizeTitle:

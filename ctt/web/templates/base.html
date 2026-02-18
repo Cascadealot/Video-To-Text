@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CTT{% endblock %} - Content To Text</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="container">
+        <ul>
+            <li><a href="{{ url_for('ctt.index') }}"><strong>CTT</strong></a></li>
+        </ul>
+        <ul>
+            <li><a href="{{ url_for('ctt.index') }}">Home</a></li>
+            <li><a href="{{ url_for('ctt.knowledge_page') }}">Knowledge</a></li>
+            <li><a href="{{ url_for('ctt.status') }}">Status</a></li>
+            <li><a href="{{ url_for('ctt.history') }}">History</a></li>
+            <li><a href="{{ url_for('ctt.config_page') }}">Config</a></li>
+        </ul>
+    </nav>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    {% block extra_head %}{% endblock %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

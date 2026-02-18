@@ -21,7 +21,9 @@
                        class="video-checkbox">
                 <input type="hidden" name="titles" value="{{ entry.title }}" disabled>
                 <div class="video-info">
+                    {% if entry.thumbnail %}
                     <img src="{{ entry.thumbnail }}" alt="" class="thumbnail" loading="lazy">
+                    {% endif %}
                     <div>
                         <strong>{{ entry.title }}</strong>
                         {% if entry.transcribed %}
@@ -38,17 +40,27 @@
 </form>
 
 {% else %}
-<h1>Video Preview</h1>
+<h1>Content Preview</h1>
 
 <article>
+    {% if source_type %}
+    <div class="source-indicator">
+        <span class="source-badge {{ source_type }}">{{ source_type }}</span>
+    </div>
+    {% endif %}
+
     <div class="video-preview-single">
         {% if video.thumbnail %}
         <img src="{{ video.thumbnail }}" alt="" class="thumbnail-large">
         {% endif %}
         <div>
             <h2>{{ video.title }}</h2>
-            <p><strong>Channel:</strong> {{ video.channel }}</p>
+            {% if video.channel %}
+            <p><strong>Source:</strong> {{ video.channel }}</p>
+            {% endif %}
+            {% if video.duration_string %}
             <p><strong>Duration:</strong> {{ video.duration_string }}</p>
+            {% endif %}
             {% if video.transcribed %}
             <p><small class="transcribed-badge">Already transcribed</small></p>
             {% endif %}
@@ -58,7 +70,12 @@
     <form method="post" action="{{ url_for('vtt.transcribe') }}">
         <input type="hidden" name="urls" value="{{ video.url }}">
         <input type="hidden" name="titles" value="{{ video.title }}">
-        <button type="submit">Transcribe</button>
+        <button type="submit">
+            {% if source_type == 'youtube' or source_type == 'podcast' %}Transcribe
+            {% elif source_type == 'reddit' %}Capture Thread
+            {% elif source_type == 'article' %}Extract Article
+            {% else %}Ingest{% endif %}
+        </button>
     </form>
 </article>
 {% endif %}

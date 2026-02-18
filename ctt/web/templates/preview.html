@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Preview{% endblock %}
+{% block content %}
+
+{% if playlist %}
+<h1>{% if search_query %}Search: {{ search_query }}{% else %}Playlist{% endif %}</h1>
+
+<form method="post" action="{{ url_for('ctt.transcribe') }}">
+    <div class="select-controls">
+        <button type="button" id="select-all" class="outline">Select All</button>
+        <button type="button" id="deselect-all" class="outline secondary">Deselect All</button>
+        <span id="select-count"></span>
+    </div>
+
+    <div class="video-list">
+        {% for entry in entries %}
+        <article class="video-card{% if entry.transcribed %} transcribed{% endif %}">
+            <label>
+                <input type="checkbox" name="urls" value="{{ entry.url }}"
+                       {% if not entry.transcribed %}checked{% endif %}
+                       class="video-checkbox">
+                <input type="hidden" name="titles" value="{{ entry.title }}" disabled>
+                <div class="video-info">
+                    {% if entry.thumbnail %}
+                    <img src="{{ entry.thumbnail }}" alt="" class="thumbnail" loading="lazy">
+                    {% endif %}
+                    <div>
+                        <strong>{{ entry.title }}</strong>
+                        {% if entry.transcribed %}
+                        <small class="transcribed-badge">Already transcribed</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </label>
+        </article>
+        {% endfor %}
+    </div>
+
+    <button type="submit">Transcribe Selected</button>
+</form>
+
+{% else %}
+<h1>Content Preview</h1>
+
+<article>
+    {% if source_type %}
+    <div class="source-indicator">
+        <span class="source-badge {{ source_type }}">{{ source_type }}</span>
+    </div>
+    {% endif %}
+
+    <div class="video-preview-single">
+        {% if video.thumbnail %}
+        <img src="{{ video.thumbnail }}" alt="" class="thumbnail-large">
+        {% endif %}
+        <div>
+            <h2>{{ video.title }}</h2>
+            {% if video.channel %}
+            <p><strong>Source:</strong> {{ video.channel }}</p>
+            {% endif %}
+            {% if video.duration_string %}
+            <p><strong>Duration:</strong> {{ video.duration_string }}</p>
+            {% endif %}
+            {% if video.transcribed %}
+            <p><small class="transcribed-badge">Already transcribed</small></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <form method="post" action="{{ url_for('ctt.transcribe') }}">
+        <input type="hidden" name="urls" value="{{ video.url }}">
+        <input type="hidden" name="titles" value="{{ video.title }}">
+        <button type="submit">
+            {% if source_type == 'youtube' or source_type == 'podcast' %}Transcribe
+            {% elif source_type == 'reddit' %}Capture Thread
+            {% elif source_type == 'article' %}Extract Article
+            {% else %}Ingest{% endif %}
+        </button>
+    </form>
+</article>
+{% endif %}
+
+{% endblock %}

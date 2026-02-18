@@ -214,5 +214,17 @@ def transcribe_video(
     if video_id:
         add_to_history(video_id)
 
+    # Store in CTT knowledge database (best-effort)
+    try:
+        from ctt.pipeline import record_ingestion
+        record_ingestion(
+            source="youtube", source_id=video_id, source_url=url,
+            title=title, author=channel, content=transcript_text,
+            content_type="transcript", file_path=str(full_path),
+            duration=duration,
+        )
+    except Exception:
+        pass
+
     click.echo(f"  Saved: {full_path}")
     return str(full_path)

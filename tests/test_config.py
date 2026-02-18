@@ -5,20 +5,20 @@ from pathlib import Path
 
 import pytest
 
-from vtt import config
+from ctt import config
 
 
 @pytest.fixture(autouse=True)
-def isolated_vtt_dir(tmp_path, monkeypatch):
-    """Redirect VTT_DIR to a temp directory for each test."""
-    monkeypatch.setattr(config, "VTT_DIR", tmp_path / ".vtt")
-    return tmp_path / ".vtt"
+def isolated_ctt_dir(tmp_path, monkeypatch):
+    """Redirect CTT_DIR to a temp directory for each test."""
+    monkeypatch.setattr(config, "CTT_DIR", tmp_path / ".ctt")
+    return tmp_path / ".ctt"
 
 
 class TestConfig:
     def test_defaults(self):
         cfg = config.get_config()
-        assert cfg["prefix"] == "VTT"
+        assert cfg["prefix"] == "CTT"
         assert cfg["model"] == "small"
         assert cfg["start_number"] == 10
 

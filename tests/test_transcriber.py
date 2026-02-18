@@ -1,6 +1,6 @@
 """Tests for transcription formatting logic."""
 
-from vtt.transcriber import format_transcript, build_markdown
+from ctt.transcriber import format_transcript, build_markdown
 
 
 class TestFormatTranscript:

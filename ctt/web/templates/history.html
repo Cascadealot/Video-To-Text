@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+
+{% if viewing %}
+<h1>{{ viewing }}</h1>
+<a href="{{ url_for('ctt.history') }}">&larr; Back to history</a>
+<article>
+    <pre class="transcript-content">{{ content }}</pre>
+</article>
+
+{% else %}
+<h1>Transcription History</h1>
+
+{% if files %}
+<table>
+    <thead>
+        <tr>
+            <th>File</th>
+            <th>Size</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for f in files %}
+        <tr>
+            <td><a href="{{ url_for('ctt.view_file', filename=f.name) }}">{{ f.name }}</a></td>
+            <td>{{ "%.1f"|format(f.size / 1024) }} KB</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No transcriptions yet.</p>
+{% endif %}
+
+{% endif %}
+{% endblock %}

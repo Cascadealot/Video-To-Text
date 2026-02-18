@@ -3,23 +3,30 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vtt"
-version = "0.1.0"
-description = "CLI tool that downloads YouTube video audio and transcribes it to clean markdown"
+name = "ctt"
+version = "1.0.0"
+description = "Universal content ingestion and knowledge management tool -- transcribe, capture, and connect content from YouTube, Reddit, podcasts, articles, and more"
 requires-python = ">=3.10"
 dependencies = [
     "yt-dlp",
     "openai-whisper",
     "click>=8.0",
     "flask>=3.0",
+    "sqlite-vec",
+    "sentence-transformers",
+    "trafilatura",
+    "feedparser",
 ]
 
 [project.scripts]
-vtt = "vtt.cli:cli"
-vtt-web = "vtt.web:main"
+ctt = "ctt.cli:cli"
+ctt-web = "ctt.web:main"
+# Backward-compatible aliases
+vtt = "ctt.cli:cli"
+vtt-web = "ctt.web:main"
 
 [tool.setuptools.packages.find]
-include = ["vtt*"]
+include = ["ctt*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

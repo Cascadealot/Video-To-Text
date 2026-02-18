@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Content To Text</h1>
+
+<section>
+    <h2>Ingest a URL</h2>
+    <form method="post" action="{{ url_for('ctt.preview') }}">
+        <fieldset role="group">
+            <input type="url" name="url" placeholder="Paste any URL (YouTube, Reddit, article, podcast RSS...)" required>
+            <button type="submit">Preview</button>
+        </fieldset>
+    </form>
+    <small>
+        Supported:
+        <span class="source-badge youtube">YouTube</span>
+        <span class="source-badge reddit">Reddit</span>
+        <span class="source-badge article">Article</span>
+        <span class="source-badge podcast">Podcast</span>
+    </small>
+</section>
+
+<section>
+    <h2>Search YouTube</h2>
+    <form method="post" action="{{ url_for('ctt.search') }}">
+        <fieldset role="group">
+            <input type="text" name="query" placeholder="Search for videos..." required>
+            <button type="submit" class="secondary">Search</button>
+        </fieldset>
+    </form>
+</section>
+{% endblock %}

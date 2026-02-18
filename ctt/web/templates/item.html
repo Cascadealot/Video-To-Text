@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }}{% endblock %}
+
+{% block extra_head %}
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="item-header">
+    <div class="item-header-top">
+        <span class="source-badge {{ item.source }}">{{ item.source }}</span>
+        <span class="content-type">{{ item.content_type }}</span>
+        {% if item.source_url %}
+        <a href="{{ item.source_url }}" target="_blank" rel="noopener" class="source-link">View original</a>
+        {% endif %}
+    </div>
+    <h1>{{ item.title }}</h1>
+    <div class="item-meta">
+        {% if item.author %}<span>{{ item.author }}</span>{% endif %}
+        {% if item.duration %}<span>{{ item.duration }}</span>{% endif %}
+        <span>Added {{ item.created_at[:10] if item.created_at else 'unknown' }}</span>
+    </div>
+</div>
+
+<div class="item-layout">
+    <!-- Main content -->
+    <section class="item-content">
+        <details open>
+            <summary><strong>Content</strong></summary>
+            <div class="transcript-content">{{ item.content or 'No content available.' }}</div>
+        </details>
+    </section>
+
+    <!-- Sidebar -->
+    <aside class="item-sidebar">
+        <!-- Connection Graph -->
+        <details open>
+            <summary><strong>Connection Graph</strong></summary>
+            <div id="graph-container"></div>
+        </details>
+
+        <!-- Connections List -->
+        <details open>
+            <summary><strong>Connections ({{ connections|length }})</strong></summary>
+            {% if connections %}
+            <div class="connections-list">
+                {% for conn in connections %}
+                <div class="connection-entry">
+                    <span class="relation-badge {{ conn.relation_type }}">{{ conn.relation_type }}</span>
+                    <span class="connection-dir">{{ conn.direction }}</span>
+                    {% if conn.connected_item %}
+                    <a href="{{ url_for('ctt.knowledge_item', item_id=conn.connected_item.id) }}">
+                        {{ conn.connected_item.title }}
+                    </a>
+                    <span class="source-badge {{ conn.connected_item.source }}" style="font-size:0.65rem">{{ conn.connected_item.source }}</span>
+                    {% else %}
+                    <span class="muted">[deleted item]</span>
+                    {% endif %}
+                    {% if conn.reason %}
+                    <div class="connection-reason">{{ conn.reason }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="muted">No connections yet.</p>
+            {% endif %}
+
+            <!-- Connect form -->
+            <details>
+                <summary>Add connection</summary>
+                <form action="{{ url_for('ctt.knowledge_connect') }}" method="post">
+                    <input type="hidden" name="source_id" value="{{ item.id }}">
+                    <input type="text" name="target_id" placeholder="Target item ID" required>
+                    <select name="relation" required>
+                        <option value="">Select relation...</option>
+                        <option value="references">references</option>
+                        <option value="contradicts">contradicts</option>
+                        <option value="extends">extends</option>
+                        <option value="similar">similar</option>
+                        <option value="same_topic">same_topic</option>
+                        <option value="same_author">same_author</option>
+                        <option value="response_to">response_to</option>
+                        <option value="derived_from">derived_from</option>
+                        <option value="user_linked">user_linked</option>
+                    </select>
+                    <input type="text" name="reason" placeholder="Reason (optional)">
+                    <input type="submit" value="Connect">
+                </form>
+            </details>
+        </details>
+
+        <!-- Annotations -->
+        <details open>
+            <summary><strong>Annotate</strong></summary>
+            <form action="{{ url_for('ctt.knowledge_annotate') }}" method="post">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <textarea name="note" placeholder="Add a note..." rows="3" required></textarea>
+                <input type="submit" value="Save Note" class="secondary">
+            </form>
+        </details>
+
+        <!-- Activity / Provenance -->
+        <details>
+            <summary><strong>Activity Log ({{ activity|length }})</strong></summary>
+            {% if activity %}
+            <div class="activity-log">
+                {% for entry in activity %}
+                <div class="activity-entry">
+                    <span class="activity-action">{{ entry.action }}</span>
+                    <span class="activity-actor">by {{ entry.actor }}</span>
+                    <span class="activity-time">{{ entry.created_at[:16] if entry.created_at else '' }}</span>
+                    {% if entry.details %}
+                    <div class="activity-details">{{ entry.details }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="muted">No activity recorded.</p>
+            {% endif %}
+        </details>
+
+        <!-- Metadata -->
+        {% if item.metadata %}
+        <details>
+            <summary><strong>Metadata</strong></summary>
+            <pre class="metadata-block">{{ item.metadata | tojson(indent=2) if item.metadata is mapping else item.metadata }}</pre>
+        </details>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    var container = document.getElementById("graph-container");
+    if (!container) return;
+
+    fetch("{{ url_for('ctt.api_knowledge_graph', item_id=item.id) }}")
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (!data.nodes || data.nodes.length === 0) {
+                container.innerHTML = '<p class="muted">No graph data.</p>';
+                return;
+            }
+
+            var colorMap = {
+                youtube: "#ff0000", reddit: "#ff4500",
+                article: "#0077b6", podcast: "#8b5cf6",
+            };
+
+            var nodes = new vis.DataSet(data.nodes.map(function(n) {
+                return {
+                    id: n.id, label: n.label,
+                    color: colorMap[n.source] || "#6c757d",
+                    font: { color: "#fff" },
+                    shape: n.id === "{{ item.id }}" ? "star" : "dot",
+                    size: n.id === "{{ item.id }}" ? 25 : 15,
+                };
+            }));
+
+            var edges = new vis.DataSet(data.edges.map(function(e) {
+                return {
+                    from: e.from, to: e.to, label: e.label,
+                    arrows: "to", font: { size: 10, align: "middle" },
+                };
+            }));
+
+            new vis.Network(container, { nodes: nodes, edges: edges }, {
+                layout: { improvedLayout: true },
+                physics: { stabilization: { iterations: 100 } },
+                interaction: { hover: true },
+            });
+        })
+        .catch(function() {
+            container.innerHTML = '<p class="muted">Could not load graph.</p>';
+        });
+})();
+</script>
+{% endblock %}

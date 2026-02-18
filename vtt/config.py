@@ -17,6 +17,7 @@ DEFAULTS = {
     "prefix": "VTT",
     "model": "small",
     "start_number": 10,
+    "cookies_from_browser": "",
 }
 
 

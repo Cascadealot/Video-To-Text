@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Knowledge{% endblock %}
+
+{% block content %}
+<hgroup>
+    <h1>Knowledge Base</h1>
+    <p>Browse, search, and connect your ingested content</p>
+</hgroup>
+
+<form action="{{ url_for('ctt.knowledge_page') }}" method="get" role="search">
+    <fieldset role="group">
+        <input type="search" name="q" placeholder="Search knowledge base..."
+               value="{{ query or '' }}">
+        <input type="submit" value="Search">
+    </fieldset>
+</form>
+
+<div class="knowledge-filters">
+    <a href="{{ url_for('ctt.knowledge_page') }}"
+       class="{{ 'active' if not source_filter else '' }}">All</a>
+    {% for src in source_types %}
+    <a href="{{ url_for('ctt.knowledge_page', source=src, q=query or '') }}"
+       class="source-badge {{ src }} {{ 'active' if source_filter == src else '' }}">{{ src }}</a>
+    {% endfor %}
+    <span class="item-count">{{ items|length }} item{{ 's' if items|length != 1 else '' }}</span>
+</div>
+
+{% if items %}
+<div class="knowledge-list">
+    {% for item in items %}
+    <article class="knowledge-card">
+        <a href="{{ url_for('ctt.knowledge_item', item_id=item.id) }}">
+            <div class="knowledge-card-header">
+                <span class="source-badge {{ item.source }}">{{ item.source }}</span>
+                <span class="content-type">{{ item.content_type }}</span>
+                {% if item.connection_count is defined and item.connection_count > 0 %}
+                <span class="connection-count" title="{{ item.connection_count }} connections">{{ item.connection_count }}</span>
+                {% endif %}
+            </div>
+            <h3>{{ item.title }}</h3>
+            <div class="knowledge-card-meta">
+                {% if item.author %}<span>{{ item.author }}</span>{% endif %}
+                {% if item.duration %}<span>{{ item.duration }}</span>{% endif %}
+                <span>{{ item.created_at[:10] if item.created_at else '' }}</span>
+            </div>
+            {% if item.score is defined %}
+            <div class="relevance-bar">
+                <div class="relevance-fill" style="width: {{ (item.score * 100)|int }}%"></div>
+            </div>
+            {% endif %}
+        </a>
+    </article>
+    {% endfor %}
+</div>
+{% elif query %}
+<p class="no-jobs">No results found for "{{ query }}"</p>
+{% else %}
+<p class="no-jobs">No items in the knowledge base yet. Ingest some content from the <a href="{{ url_for('ctt.index') }}">home page</a>.</p>
+{% endif %}
+{% endblock %}
