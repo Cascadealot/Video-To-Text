@@ -1,0 +1,110 @@
+.video-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.video-card {
+    margin: 0;
+    padding: 0.75rem;
+}
+
+.video-card.transcribed {
+    opacity: 0.6;
+}
+
+.video-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.thumbnail {
+    width: 120px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.thumbnail-large {
+    width: 320px;
+    max-width: 100%;
+    border-radius: 4px;
+}
+
+.video-preview-single {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.video-preview-single h2 {
+    margin-top: 0;
+}
+
+.transcribed-badge {
+    color: var(--pico-ins-color);
+    font-weight: bold;
+}
+
+.select-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.select-controls button {
+    width: auto;
+    margin: 0;
+}
+
+#select-count {
+    margin-left: 0.5rem;
+    color: var(--pico-muted-color);
+}
+
+.job-card {
+    margin-bottom: 0.5rem;
+    padding: 1rem;
+}
+
+.job-card .job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.job-status {
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.job-status.pending { background: var(--pico-secondary-background); }
+.job-status.running { background: #fff3cd; color: #856404; }
+.job-status.done { background: #d4edda; color: #155724; }
+.job-status.failed { background: #f8d7da; color: #721c24; }
+
+.job-progress {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--pico-muted-color);
+}
+
+.transcript-content {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.no-jobs {
+    text-align: center;
+    color: var(--pico-muted-color);
+    padding: 2rem;
+}

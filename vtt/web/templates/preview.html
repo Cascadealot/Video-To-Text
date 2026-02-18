@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Preview{% endblock %}
+{% block content %}
+
+{% if playlist %}
+<h1>{% if search_query %}Search: {{ search_query }}{% else %}Playlist{% endif %}</h1>
+
+<form method="post" action="{{ url_for('vtt.transcribe') }}">
+    <div class="select-controls">
+        <button type="button" id="select-all" class="outline">Select All</button>
+        <button type="button" id="deselect-all" class="outline secondary">Deselect All</button>
+        <span id="select-count"></span>
+    </div>
+
+    <div class="video-list">
+        {% for entry in entries %}
+        <article class="video-card{% if entry.transcribed %} transcribed{% endif %}">
+            <label>
+                <input type="checkbox" name="urls" value="{{ entry.url }}"
+                       {% if not entry.transcribed %}checked{% endif %}
+                       class="video-checkbox">
+                <input type="hidden" name="titles" value="{{ entry.title }}" disabled>
+                <div class="video-info">
+                    <img src="{{ entry.thumbnail }}" alt="" class="thumbnail" loading="lazy">
+                    <div>
+                        <strong>{{ entry.title }}</strong>
+                        {% if entry.transcribed %}
+                        <small class="transcribed-badge">Already transcribed</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </label>
+        </article>
+        {% endfor %}
+    </div>
+
+    <button type="submit">Transcribe Selected</button>
+</form>
+
+{% else %}
+<h1>Video Preview</h1>
+
+<article>
+    <div class="video-preview-single">
+        {% if video.thumbnail %}
+        <img src="{{ video.thumbnail }}" alt="" class="thumbnail-large">
+        {% endif %}
+        <div>
+            <h2>{{ video.title }}</h2>
+            <p><strong>Channel:</strong> {{ video.channel }}</p>
+            <p><strong>Duration:</strong> {{ video.duration_string }}</p>
+            {% if video.transcribed %}
+            <p><small class="transcribed-badge">Already transcribed</small></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <form method="post" action="{{ url_for('vtt.transcribe') }}">
+        <input type="hidden" name="urls" value="{{ video.url }}">
+        <input type="hidden" name="titles" value="{{ video.title }}">
+        <button type="submit">Transcribe</button>
+    </form>
+</article>
+{% endif %}
+
+{% endblock %}

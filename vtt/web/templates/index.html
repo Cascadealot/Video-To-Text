@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Video To Text</h1>
+
+<section>
+    <h2>Transcribe a URL</h2>
+    <form method="post" action="{{ url_for('vtt.preview') }}">
+        <fieldset role="group">
+            <input type="url" name="url" placeholder="Paste a YouTube video or playlist URL" required>
+            <button type="submit">Preview</button>
+        </fieldset>
+    </form>
+</section>
+
+<section>
+    <h2>Search YouTube</h2>
+    <form method="post" action="{{ url_for('vtt.search') }}">
+        <fieldset role="group">
+            <input type="text" name="query" placeholder="Search for videos..." required>
+            <button type="submit" class="secondary">Search</button>
+        </fieldset>
+    </form>
+</section>
+{% endblock %}
